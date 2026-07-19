@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Small Update. Mighty Agility.</title>
+  <style>
+    :root{
+      --ink:#182033;
+      --muted:#667085;
+      --paper:#f6f4ef;
+      --card:#ffffff;
+      --line:#ded9cf;
+      --accent:#6c4cff;
+      --accent2:#147d75;
+      --good:#267a52;
+      --mid:#a45f00;
+      --bad:#a23c48;
+      --shadow:0 18px 48px rgba(25,32,51,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%,rgba(108,76,255,.12),transparent 34rem),
+        radial-gradient(circle at 92% 100%,rgba(20,125,117,.11),transparent 36rem),
+        var(--paper);
+    }
+    button{font:inherit}
+    .shell{width:min(100%,980px);margin:auto;padding:28px 18px 48px}
+    .topline{
+      display:flex;justify-content:space-between;gap:16px;align-items:center;
+      color:var(--muted);font-size:.9rem;margin-bottom:18px
+    }
+    .brand{font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+    .game-card{
+      overflow:hidden;background:rgba(255,255,255,.95);
+      border:1px solid rgba(222,217,207,.9);border-radius:27px;box-shadow:var(--shadow)
+    }
+    .hero{padding:42px;border-bottom:1px solid var(--line)}
+    .eyebrow{font-size:.8rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2)}
+    h1{font-size:clamp(2.2rem,5vw,4.35rem);line-height:.97;margin:12px 0 18px;max-width:780px}
+    .subtitle{font-size:1.12rem;line-height:1.6;color:var(--muted);max-width:750px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+    .btn{
+      border:0;border-radius:999px;padding:13px 20px;font-weight:850;cursor:pointer;
+      transition:transform .18s ease,opacity .18s ease
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-secondary{background:#efedf7;color:var(--ink)}
+    .panel{padding:30px 42px 42px}
+    .hidden{display:none!important}
+    .hud{
+      display:grid;grid-template-columns:1fr auto auto;gap:15px;align-items:center;margin-bottom:28px
+    }
+    .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.84rem;margin-bottom:7px}
+    .track{height:10px;background:#ece8df;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#a593ff);transition:width .3s ease}
+    .stat{
+      min-width:110px;text-align:center;padding:10px 13px;border-radius:16px;
+      border:1px solid var(--line);background:#f7f5f1
+    }
+    .stat strong{display:block;font-size:1.18rem}
+    .stat span{display:block;font-size:.76rem;color:var(--muted)}
+    .update-card{
+      border:1px solid var(--line);border-radius:20px;padding:18px 20px;
+      background:#f9f8f5;margin-bottom:20px
+    }
+    .update-label{
+      display:inline-flex;padding:6px 10px;border-radius:999px;background:#ebe8ff;
+      color:var(--accent);font-weight:900;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em
+    }
+    .update-card h2{font-size:clamp(1.35rem,3vw,2rem);margin:13px 0 9px;line-height:1.18}
+    .update-card p{margin:0;color:#475467;line-height:1.58}
+    .chat{
+      display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin:22px 0 17px
+    }
+    .avatar{
+      width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+      background:#e9e5ff;color:var(--accent);font-weight:900
+    }
+    .bubble{
+      border-radius:7px 19px 19px 19px;background:#f1f3f5;padding:14px 16px;
+      color:#344054;line-height:1.5
+    }
+    .speaker{display:block;font-size:.76rem;color:var(--muted);font-weight:800;margin-bottom:4px}
+    .prompt{font-weight:850;margin:17px 0 13px}
+    .options{display:grid;gap:12px}
+    .option{
+      width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+      border-radius:18px;padding:17px 18px;cursor:pointer;color:var(--ink);
+      line-height:1.48;font-weight:720;transition:.16s ease
+    }
+    .option:hover{border-color:var(--accent);background:#fbfaff;transform:translateY(-1px)}
+    .option:disabled{cursor:default;transform:none}
+    .option.selected-good{border-color:var(--good);background:#eef8f2}
+    .option.selected-mid{border-color:var(--mid);background:#fff7e8}
+    .option.selected-bad{border-color:var(--bad);background:#fff0f2}
+    .feedback{
+      margin-top:21px;padding:19px 21px;border-radius:19px;background:#f6f8f7;
+      border-left:6px solid var(--accent2)
+    }
+    .feedback h3{margin:0 0 7px;font-size:1.06rem}
+    .feedback p{margin:0;color:#475467;line-height:1.58}
+    .rule{
+      margin-top:12px;padding-top:12px;border-top:1px solid #dfe4e2;
+      color:var(--ink)!important;font-weight:760
+    }
+    .next-row{display:flex;justify-content:flex-end;margin-top:17px}
+    .result-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:30px;align-items:start}
+    .score-ring{
+      width:205px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;
+      background:conic-gradient(var(--accent) calc(var(--score)*1%),#ece8df 0);position:relative
+    }
+    .score-ring::after{content:"";position:absolute;inset:18px;background:#fff;border-radius:50%}
+    .score-inner{z-index:1;text-align:center}
+    .score-inner strong{display:block;font-size:2.65rem}
+    .score-inner span{font-size:.84rem;color:var(--muted)}
+    .profile{border:1px solid var(--line);border-radius:22px;padding:24px;background:#fff}
+    .profile h2{margin:5px 0 10px;color:var(--accent);font-size:2rem}
+    .profile p{line-height:1.62;color:#475467}
+    .takeaway{margin-top:17px;padding:16px 18px;border-radius:16px;background:#f5f3ff;font-weight:760;line-height:1.5}
+    .footer-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:20px}
+    @media(max-width:700px){
+      .hero,.panel{padding-left:22px;padding-right:22px}
+      .hud{grid-template-columns:1fr 1fr}
+      .progress-wrap{grid-column:1/-1}
+      .result-grid{grid-template-columns:1fr}
+      .score-ring{width:172px}
+      h1{font-size:2.65rem}
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <div class="brand">Tiny Games, Huge Wins.</div>
+      <div>Game 4 of 5</div>
+    </div>
+
+    <section class="game-card">
+      <div id="intro">
+        <div class="hero">
+          <div class="eyebrow">Small Update. Mighty Agility.</div>
+          <h1>Yesterday’s answer was correct. Today it could start a group chat.</h1>
+          <p class="subtitle">
+            Meet <strong>Flash Update</strong>: five tiny business changes, five very real coworker questions,
+            and one chance to prove you actually read the update before saying, “Wait, since when?”
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="startBtn" type="button">Catch me up</button>
+            <button class="btn btn-secondary" id="howBtn" type="button">How it works</button>
+          </div>
+          <div id="howText" class="feedback hidden" aria-live="polite">
+            <h3>Three-minute learning, minus the 47-slide deck</h3>
+            <p>Read each flash update, respond to a coworker, and use the new information correctly. You earn Agility Points for applying what changed—not merely remembering that an email happened.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="game" class="panel hidden">
+        <div class="hud">
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span id="progressText">Update 1 of 5</span>
+              <span id="percentText">0%</span>
+            </div>
+            <div class="track"><div class="bar" id="progressBar"></div></div>
+          </div>
+          <div class="stat"><strong id="scoreText">0</strong><span>Agility Points</span></div>
+          <div class="stat"><strong id="streakText">0</strong><span>Current Streak</span></div>
+        </div>
+
+        <section class="update-card">
+          <span class="update-label" id="updateLabel"></span>
+          <h2 id="updateTitle"></h2>
+          <p id="updateText"></p>
+        </section>
+
+        <div class="chat">
+          <div class="avatar" id="avatar"></div>
+          <div class="bubble">
+            <span class="speaker" id="speaker"></span>
+            <span id="coworkerText"></span>
+          </div>
+        </div>
+
+        <div class="prompt">What do you say?</div>
+        <div class="options" id="options"></div>
+
+        <div class="feedback hidden" id="feedback" aria-live="polite">
+          <h3 id="feedbackTitle"></h3>
+          <p id="feedbackText"></p>
+          <p class="rule" id="ruleText"></p>
+        </div>
+
+        <div class="next-row">
+          <button class="btn btn-primary hidden" id="nextBtn" type="button">Next update</button>
+        </div>
+      </div>
+
+      <div id="results" class="panel hidden">
+        <div class="result-grid">
+          <div>
+            <div class="score-ring" id="scoreRing" style="--score:0">
+              <div class="score-inner">
+                <strong id="finalScore">0</strong>
+                <span>out of 500</span>
+              </div>
+            </div>
+          </div>
+          <div class="profile">
+            <div class="eyebrow">Your Flash Update profile</div>
+            <h2 id="profileName"></h2>
+            <p id="profileDescription"></p>
+            <div class="takeaway" id="takeaway"></div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="restartBtn" type="button">Run it again</button>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note">A Tiny Games, Huge Wins instructional prototype.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const updates = [
+      {
+        label:"Product Update",
+        title:"The Plus plan now includes family sharing.",
+        text:"Starting today, Plus subscribers may invite up to three household members at no added cost. Existing Plus pricing remains unchanged. Each member receives a separate profile, but the primary subscriber manages billing.",
+        initials:"MK",
+        speaker:"Mika, Customer Care",
+        coworker:"Quick sanity check: a Plus customer wants to add her partner. Do I tell her it costs extra, or did the product team move the furniture again?",
+        rule:"What changed: family sharing is now included. What did not change: price and billing ownership.",
+        options:[
+          {
+            text:"“It’s included now. She can add up to three household members, and she’ll still manage the billing.”",
+            points:100, level:"good",
+            feedback:"Exactly. You answered the customer’s real question, included the new limit, and preserved the billing detail. Tiny update, zero interpretive dance."
+          },
+          {
+            text:"“It’s included now. She can add her partner today, and each person will receive a separate bill.”",
+            points:45, level:"mid",
+            feedback:"You caught the free-sharing change, but invented separate billing. New profiles are separate; billing is not. Similar nouns, very different Tuesday."
+          },
+          {
+            text:"“It still costs extra. She can add up to three household members, and she’ll continue managing the billing.”",
+            points:0, level:"bad",
+            feedback:"You remembered the structure but missed the actual change. This is yesterday’s answer wearing today’s name badge."
+          }
+        ]
+      },
+      {
+        label:"Promotion Update",
+        title:"The summer offer applies only to new annual plans.",
+        text:"Beginning today, new customers who purchase an annual plan receive 20% off. Monthly plans, renewals, upgrades, and existing subscriptions are not eligible. The offer ends Friday at 11:59 p.m. Pacific.",
+        initials:"JR",
+        speaker:"Jordan, Sales",
+        coworker:"A current monthly customer wants to upgrade to annual and use the promo. Are we making their day, or respectfully ruining it?",
+        rule:"Eligibility depends on both customer status and purchase type: new customer plus new annual plan.",
+        options:[
+          {
+            text:"“They’re not eligible. The discount is only for new customers purchasing a new annual plan before Friday night.”",
+            points:100, level:"good",
+            feedback:"Correct. You applied both eligibility conditions and gave the deadline. Clear, useful, and unlikely to produce a refund request with screenshots."
+          },
+          {
+            text:"“They’re eligible. The discount applies when any customer switches from a monthly plan to an annual plan.”",
+            points:0, level:"bad",
+            feedback:"The annual-plan part is right; the new-customer part has left the chat. Upgrades are specifically excluded."
+          },
+          {
+            text:"“They’re not eligible. The discount is only for annual renewals completed before the promotion ends Friday night.”",
+            points:40, level:"mid",
+            feedback:"You landed on the correct outcome for the wrong reason. Renewals are excluded too, but the offer is for brand-new annual purchases."
+          }
+        ]
+      },
+      {
+        label:"Policy Update",
+        title:"Refund approvals now begin at $150.",
+        text:"Effective today, frontline employees may issue refunds up to $149.99 without manager approval. Refunds of $150 or more require approval. The previous approval threshold was $100.",
+        initials:"AL",
+        speaker:"Alex, Customer Care",
+        coworker:"I have a $149.99 refund and my manager is in a meeting. Can I handle it, or do I begin the ceremonial waiting?",
+        rule:"The decision boundary matters: up to $149.99 is independent; $150.00 and above requires approval.",
+        options:[
+          {
+            text:"“You can handle it. Refunds up to $149.99 no longer need manager approval under the updated threshold.”",
+            points:100, level:"good",
+            feedback:"Yes. You used the exact boundary and the updated authority level. Decimal points: tiny symbols, mighty workplace consequences."
+          },
+          {
+            text:"“You need approval. Refunds at $149.99 now fall inside the updated manager-review range for frontline teams.”",
+            points:0, level:"bad",
+            feedback:"That uses the old reflex with new vocabulary. The policy expanded frontline authority; $149.99 is now within range."
+          },
+          {
+            text:"“You can handle it. Refunds below $150 are usually fine unless the customer has requested one before.”",
+            points:50, level:"mid",
+            feedback:"The refund amount is correct, but the history condition came from nowhere. Do not add bonus policy lore because the sentence felt unfinished."
+          }
+        ]
+      },
+      {
+        label:"Operations Update",
+        title:"Priority cases now use the red queue.",
+        text:"Starting today, account-lockout cases involving active fraud move to the red queue. Standard lockouts remain in the blue queue. Employees should confirm active fraud before escalating; suspicion alone does not qualify.",
+        initials:"SP",
+        speaker:"Sam, Support",
+        coworker:"Customer says their account is locked and the last login looks weird. Red queue immediately, or do we ask one more question first?",
+        rule:"A strange login is a clue, not confirmation. Verify active fraud before using the priority route.",
+        options:[
+          {
+            text:"“Ask whether there are unauthorized transactions or confirmed fraud, then use red only if active fraud is verified.”",
+            points:100, level:"good",
+            feedback:"Exactly. You used the new route without skipping the qualification step. Priority queues work only when “priority” still means something."
+          },
+          {
+            text:"“Use red immediately because an unusual login plus an account lockout now meets the priority-case definition.”",
+            points:0, level:"bad",
+            feedback:"That promotes suspicion into fact. The update requires confirmed active fraud, not a login that simply feels a little haunted."
+          },
+          {
+            text:"“Keep it blue because account lockouts remain standard unless a manager personally confirms the fraud activity.”",
+            points:45, level:"mid",
+            feedback:"You correctly resisted premature escalation, but added a manager-only confirmation rule. Employees should verify fraud using the normal evidence process."
+          }
+        ]
+      },
+      {
+        label:"Process Update",
+        title:"Chat handoffs now require a one-line summary.",
+        text:"Effective today, every live-chat transfer must include one sentence stating the customer’s goal and the action already taken. Full transcripts remain available automatically. Employees should not paste long conversation histories into the handoff.",
+        initials:"RT",
+        speaker:"Riley, Customer Care",
+        coworker:"I’m transferring a billing chat. Do I paste the whole saga, or write one useful sentence like a person who values time?",
+        rule:"The new behavior is concise context: customer goal plus action already taken. The transcript handles the rest.",
+        options:[
+          {
+            text:"“Write one sentence with the customer’s goal and what you already tried; the full transcript transfers automatically.”",
+            points:100, level:"good",
+            feedback:"Perfect. The next employee gets the context they need without receiving the director’s cut of a six-minute billing chat."
+          },
+          {
+            text:"“Paste the full conversation so the next employee can review every detail before deciding what action to take.”",
+            points:0, level:"bad",
+            feedback:"That is exactly what the update is trying to stop. The transcript already exists; duplicate walls of text add friction, not clarity."
+          },
+          {
+            text:"“Write one sentence with the customer’s goal, but leave out your earlier action because the transcript shows it.”",
+            points:50, level:"mid",
+            feedback:"You kept it concise but dropped half the required handoff. The next employee needs both the destination and the road already traveled."
+          }
+        ]
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+
+    const intro = document.getElementById("intro");
+    const game = document.getElementById("game");
+    const results = document.getElementById("results");
+    const startBtn = document.getElementById("startBtn");
+    const howBtn = document.getElementById("howBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    howBtn.addEventListener("click", () => document.getElementById("howText").classList.toggle("hidden"));
+    startBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", nextUpdate);
+    restartBtn.addEventListener("click", startGame);
+
+    function startGame(){
+      index = 0;
+      score = 0;
+      streak = 0;
+      answered = false;
+      intro.classList.add("hidden");
+      results.classList.add("hidden");
+      game.classList.remove("hidden");
+      renderUpdate();
+    }
+
+    function renderUpdate(){
+      answered = false;
+      const item = updates[index];
+      document.getElementById("updateLabel").textContent = item.label;
+      document.getElementById("updateTitle").textContent = item.title;
+      document.getElementById("updateText").textContent = item.text;
+      document.getElementById("avatar").textContent = item.initials;
+      document.getElementById("speaker").textContent = item.speaker;
+      document.getElementById("coworkerText").textContent = item.coworker;
+      document.getElementById("scoreText").textContent = score;
+      document.getElementById("streakText").textContent = streak;
+
+      const pct = Math.round((index / updates.length) * 100);
+      document.getElementById("progressText").textContent = `Update ${index + 1} of ${updates.length}`;
+      document.getElementById("percentText").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      const options = document.getElementById("options");
+      options.innerHTML = "";
+      item.options.forEach((option, optionIndex) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.textContent = option.text;
+        button.addEventListener("click", () => chooseOption(optionIndex, button));
+        options.appendChild(button);
+      });
+
+      document.getElementById("feedback").classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = index === updates.length - 1 ? "See my agility profile" : "Next update";
+    }
+
+    function chooseOption(optionIndex, button){
+      if(answered) return;
+      answered = true;
+
+      const item = updates[index];
+      const choice = item.options[optionIndex];
+      score += choice.points;
+      streak = choice.points === 100 ? streak + 1 : 0;
+
+      document.querySelectorAll(".option").forEach(optionButton => optionButton.disabled = true);
+      button.classList.add(`selected-${choice.level}`);
+
+      const titles = {
+        good:"You caught the change.",
+        mid:"Almost current. One detail wandered off.",
+        bad:"Yesterday called. It wants its answer back."
+      };
+
+      document.getElementById("feedbackTitle").textContent = titles[choice.level];
+      document.getElementById("feedbackText").textContent = choice.feedback;
+      document.getElementById("ruleText").textContent = item.rule;
+      document.getElementById("feedback").classList.remove("hidden");
+      document.getElementById("scoreText").textContent = score;
+      document.getElementById("streakText").textContent = streak;
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextUpdate(){
+      index += 1;
+      if(index < updates.length){
+        renderUpdate();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults(){
+      game.classList.add("hidden");
+      results.classList.remove("hidden");
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("scoreRing").style.setProperty("--score", score / 5);
+
+      let profile;
+      if(score >= 450){
+        profile = {
+          name:"Human Release Notes",
+          description:"You spot what changed, preserve what did not, and explain the update in language a coworker can actually use. Teams like you because you reduce confusion without announcing, “As stated in the email.”",
+          takeaway:"Your agility move: keep translating business changes into the next correct action."
+        };
+      } else if(score >= 340){
+        profile = {
+          name:"Mostly Up-to-Date Main Character",
+          description:"You understand the big change quickly, though one condition or boundary occasionally slips past you. You are close to excellent—and significantly safer than relying on vibes.",
+          takeaway:"Your agility move: separate the headline from the eligibility rules, exceptions, and decision boundaries."
+        };
+      } else if(score >= 220){
+        profile = {
+          name:"Confident Tab Skimmer",
+          description:"You absorb enough of the update to sound plausible, then your brain enthusiastically fills in the missing pieces. This is efficient until the missing piece involves money, access, or a customer promise.",
+          takeaway:"Your agility move: ask, “What changed, what stayed the same, and who does this apply to?”"
+        };
+      } else if(score >= 100){
+        profile = {
+          name:"Yesterday’s Expert",
+          description:"Your knowledge was excellent at some point, which is honestly the problem. You keep reaching for familiar answers after the business has quietly replaced the rules underneath them.",
+          takeaway:"Your agility move: pause before answering and check whether the trigger, threshold, or exception has changed."
+        };
+      } else {
+        profile = {
+          name:"Reply-All Archaeologist",
+          description:"You are bravely reconstructing current policy from memory, old chat threads, and one mysterious screenshot from last quarter. The effort is real. The accuracy is having a separate experience.",
+          takeaway:"Your agility move: use the current flash update as the source of truth—not organizational folklore."
+        };
+      }
+
+      document.getElementById("profileName").textContent = profile.name;
+      document.getElementById("profileDescription").textContent = profile.description;
+      document.getElementById("takeaway").textContent = profile.takeaway;
+    }
+  </script>
+</body>
+</html>
